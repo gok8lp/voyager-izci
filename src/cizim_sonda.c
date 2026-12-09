@@ -44,6 +44,6 @@ void sonda_ciz(const Durum *d)
     DrawSphereEx(p, d->mesafe * 0.0045f, 8, 8, RENK_ALTIN);  /* uzaktan okunan nokta */
     eksenleri_bul(d, &ileri, &yan);
     rlDisableBackfaceCulling();  /* çanağın iç yüzü de görünsün */
-    model_ciz(p, ileri, yan, d->mesafe * 0.0065f * (1.0f + 4.0f * expf(-d->mesafe / 10.0f)));  /* yakınken büyür */
+    model_ciz(p, ileri, yan, d->mesafe * 0.0065f * (1.0f + 2.5f * expf(-d->mesafe / 10.0f)));  /* yakınken büyür */
     rlEnableBackfaceCulling();
 }

@@ -1,12 +1,11 @@
 #include "arayuz_kontrol.h"
 #include "arayuz_duzen.h"
+#include "arayuz_metin.h"
 #include "kamera.h"
 #include "olaylar.h"
 #include "yazi.h"
 #include "zaman.h"
 #include <stdio.h>
-
-#define BOSLUK 4.0f
 
 #define KAYDIRICI_YUKSEKLIK 44.0f
 #define YIL_ILK 1980
@@ -41,73 +40,67 @@ static void kaydirici(Durum *d, Rectangle r)
     }
     float tx = zaman_x(d, d->jd, bas, son);
     DrawLineEx((Vector2){bas, yc}, (Vector2){son, yc}, 2.0f, RENK_CIZGI);
-    DrawLineEx((Vector2){bas, yc}, (Vector2){tx, yc}, 2.0f, RENK_ALTIN);
+    DrawLineEx((Vector2){bas, yc}, (Vector2){tx, yc}, 2.0f, RENK_METIN);
     yil_etiketleri(d, r, bas, son);
     for (int i = 0; i < olay_sayisi(); i++) {
         float ox = zaman_x(d, olay(i)->jd, bas, son);
         int sec = d->secili_olay == i;
         DrawLineEx((Vector2){ox, yc - (sec ? 9 : 6)}, (Vector2){ox, yc + (sec ? 9 : 6)}, 2.0f,
-                   sec ? RENK_ALTIN : (Color){190, 194, 202, 255});
+                   sec ? RENK_ALTIN : RENK_GRI);
     }
-    DrawCircleV((Vector2){tx, yc}, 8.0f, RENK_ALTIN);
+    DrawCircleV((Vector2){tx, yc}, 5.0f, RENK_METIN);
 }
 
 static float hiz_satiri(Durum *d, float x, float y, float gen, float bh)
 {
     static const char *adlar[4] = {"gerçek", "1 g/sn", "30 g/sn", "1 y/sn"};
-    float w = (gen - 4 * BOSLUK) / 5.0f;
-    Rectangle r = {x, y, w, bh};
-    if (dugme(d, r, d->oynuyor ? "Dur" : "Oynat", 0)) d->oynuyor = !d->oynuyor;
+    if (oynat_ikonu(d, (Rectangle){x - 6, y, 36, bh}, d->oynuyor)) d->oynuyor = !d->oynuyor;
+    float sag, cx = x + 36;
     for (int i = 0; i < 4; i++) {
-        r.x = x + (i + 1) * (w + BOSLUK);
-        if (dugme(d, r, adlar[i], d->hiz_sirasi == i)) {
+        if (secenek(d, cx, y, bh, adlar[i], d->hiz_sirasi == i, &sag)) {
             d->hiz_sirasi = i;
             d->oynuyor = 1;
         }
+        cx = sag + 16;
     }
-    return y + bh + BOSLUK;
-}
-
-static float olay_satirlari(Durum *d, float x, float y, float gen, float bh)
-{
-    float w = (gen - BOSLUK) / 2.0f;
-    int n = olay_sayisi();
-    for (int i = 0; i < n; i++) {
-        Rectangle r = {x + (i % 2) * (w + BOSLUK), y + (i / 2) * (bh + BOSLUK), w, bh};
-        if (dugme(d, r, olay(i)->ad, d->secili_olay == i)) {
-            d->jd = olay(i)->jd;
-            d->secili_olay = i;
-            d->oynuyor = 0;
-        }
-    }
-    return y + ((n + 1) / 2) * (bh + BOSLUK);
-}
-
-static float ayar_satiri(Durum *d, float x, float y, float gen, float bh)
-{
-    float kalan = gen - 2 * BOSLUK;
-    Rectangle r = {x, y, kalan * 0.24f, bh};
-    if (dugme(d, r, "Bugün", 0)) {
+    float bugun = yazi_genislik(d, "Bugün", 13.0f * d->ui, 0);
+    if (secenek(d, x + gen - bugun, y, bh, "Bugün", 0, NULL)) {
         d->jd = jd_simdi();
         d->hiz_sirasi = 0;
         d->oynuyor = 1;
         d->secili_olay = -1;
     }
-    r.x += r.width + BOSLUK;
-    r.width = kalan * 0.38f;
-    if (dugme(d, r, d->logaritmik ? "Ölçek: log" : "Ölçek: doğrusal", 0)) d->logaritmik = !d->logaritmik;
-    r.x += r.width + BOSLUK;
-    r.width = kalan * 0.38f;
-    if (dugme(d, r, "Voyager'ı takip", d->takip)) kamera_takip_ayarla(d, !d->takip);
-    return y + bh + BOSLUK;
+    return y + bh;
+}
+
+/* "Ölçek  log · doğrusal": etiket gri, iki seçenek metin; tıklanan seçilir. */
+static int anahtar(Durum *d, float x, float y, float bh, const char *ad, const char *a,
+                   const char *b, int ilk_secili, float *sag)
+{
+    float s, ucret = 13.0f * d->ui, yer = ucret * 0.602f;
+    yazi_ciz(d, ad, (Vector2){x, y + (bh - ucret) / 2}, ucret, RENK_GRI, 0);
+    x += 7 * yer;
+    int degisti = secenek(d, x, y, bh, a, ilk_secili, &s) && !ilk_secili;
+    yazi_ciz(d, "·", (Vector2){s + 5, y + (bh - ucret) / 2}, ucret, RENK_CIZGI, 0);
+    degisti |= secenek(d, s + 5 + 2 * yer, y, bh, b, !ilk_secili, sag) && ilk_secili;
+    return degisti;
+}
+
+static float ayar_satirlari(Durum *d, float x, float y, float gen, float bh)
+{
+    float sag;
+    if (anahtar(d, x, y, bh, "Ölçek", "log", "doğrusal", d->logaritmik, &sag)) d->logaritmik = !d->logaritmik;
+    float tx = d->dar ? x + gen / 2 : x;
+    if (!d->dar) y += bh;
+    if (anahtar(d, tx, y, bh, "Takip", "açık", "kapalı", d->takip, &sag)) kamera_takip_ayarla(d, !d->takip);
+    return y + bh;
 }
 
 float kontrol_ciz(Durum *d, float x, float y, float gen)
 {
     float bh = duzen_dugme_yuksekligi(d);
     kaydirici(d, (Rectangle){x, y, gen, KAYDIRICI_YUKSEKLIK});
-    y += KAYDIRICI_YUKSEKLIK + BOSLUK;
+    y += KAYDIRICI_YUKSEKLIK;
     y = hiz_satiri(d, x, y, gen, bh);
-    y = olay_satirlari(d, x, y, gen, bh);
-    return ayar_satiri(d, x, y, gen, bh);
+    return ayar_satirlari(d, x, y, gen, bh);
 }

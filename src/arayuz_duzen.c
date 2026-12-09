@@ -22,25 +22,5 @@ void duzen_hesapla(Durum *d)
 
 float duzen_dugme_yuksekligi(const Durum *d)
 {
-    return d->dar ? 44.0f : 32.0f;
-}
-
-int dugme(Durum *d, Rectangle alan, const char *etiket, int secili)
-{
-    int icinde = CheckCollisionPointRec(d->imlec, alan);
-    Color zemin = secili ? (Color){58, 46, 22, 255} : (Color){18, 20, 26, 255};
-    if (icinde && d->basili) zemin = (Color){38, 42, 52, 255};
-    DrawRectangleRec(alan, zemin);
-    DrawRectangleLinesEx(alan, 1.0f, secili ? RENK_ALTIN : RENK_CIZGI);
-
-    float boyut = 16.0f * d->ui;
-    float gen = yazi_genislik(d, etiket, boyut, 0);
-    float izin = alan.width - 10.0f;
-    if (gen > izin) {
-        boyut *= izin / gen;
-        gen = izin;
-    }
-    yazi_ciz(d, etiket, (Vector2){alan.x + (alan.width - gen) / 2, alan.y + (alan.height - boyut) / 2},
-             boyut, secili ? RENK_ALTIN : RENK_METIN, 0);
-    return d->basildi && icinde;
+    return d->dar ? 44.0f : 28.0f;
 }
