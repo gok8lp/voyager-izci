@@ -40,14 +40,19 @@ static void zamani_ilerlet(Durum *d, float dt)
     if (d->jd < d->jd_bas) d->jd = d->jd_bas;
 }
 
-/* Web'de kabuktaki sabit kaplayıcının boyutunu izleyip pencereyi ona uydurur. */
+/* Web'de canvas'ın çizim boyutunu (backing store) kaplayıcının CSS boyutuna eşitler. raylib kendi
+   ekran değişkenini günceller ama canvas.width/height'ı değil; bu yüzden gerçek canvas denetlenir. */
 static void tarayici_boyutunu_izle(void)
 {
 #ifdef PLATFORM_WEB
     double w = 0.0, h = 0.0;
+    int cw = 0, ch = 0;
     emscripten_get_element_css_size("#kap", &w, &h);
-    if (w >= 1.0 && h >= 1.0 && ((int)w != GetScreenWidth() || (int)h != GetScreenHeight()))
+    emscripten_get_canvas_element_size("#canvas", &cw, &ch);
+    if (w >= 1.0 && h >= 1.0 && ((int)w != cw || (int)h != ch)) {
+        emscripten_set_canvas_element_size("#canvas", (int)w, (int)h);
         SetWindowSize((int)w, (int)h);
+    }
 #endif
 }
 
