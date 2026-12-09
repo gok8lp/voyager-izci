@@ -1,10 +1,14 @@
 #include "cizim_sahne.h"
 #include "cizim_etiket.h"
+#include "cizim_cisim.h"
 #include "cizim_iz.h"
+#include "cizim_izgara.h"
+#include "cizim_sonda.h"
 #include "cizim_yildiz.h"
 #include "olcek.h"
 #include "voyager.h"
 #include "yazi.h"
+#include <math.h>
 
 static void hedefi_uyarla(Durum *d)
 {
@@ -25,19 +29,26 @@ static void konumlari_hesapla(Durum *d)
     d->voyager_ekran = olcek_konum(voyager_konumu(d->jd), d->logaritmik);
 }
 
+/* Gezegen boyu: gerçek yarıçapın log'u; Merkür 0.8 birim, Jüpiter ~2.6 birim. */
+static float gezegen_yaricapi(int g, float u)
+{
+    double oran = log10(gezegen_bilgi(g)->yaricap_km / 2440.0) / log10(69911.0 / 2440.0);
+    return u * (0.8f + 1.8f * (float)oran);
+}
+
 static void cisimleri_ciz(const Durum *d)
 {
-    float u = d->mesafe * 0.006f;  /* yakınlaşınca da ekranda aynı boyut */
-    DrawSphereEx((Vector3){0, 0, 0}, u * 2.5f, 12, 12, (Color){242, 217, 139, 255});
+    float u = d->mesafe * 0.0055f;  /* yakınlaşınca da ekranda aynı boyut */
     for (int g = 0; g < GEZEGEN_SAYISI; g++) {
-        const GezegenBilgi *b = gezegen_bilgi(g);
-        float r = (g == DUNYA) ? u * 1.7f : u;
-        DrawSphereEx(d->gezegen_ekran[g], r, 8, 8, (Color){b->r, b->g, b->b, 255});
+        float r = gezegen_yaricapi(g, u);
+        float donus = (float)fmod(d->jd * 360.0 / gezegen_bilgi(g)->donem_gun, 360.0);
+        gezegen_ciz(g, d->gezegen_ekran[g], r, donus);
         if (g == DUNYA)
-            DrawCircle3D(d->gezegen_ekran[g], r * 2.6f, (Vector3){1, 0, 0}, 90.0f,
+            DrawCircle3D(d->gezegen_ekran[g], r * 2.0f, (Vector3){1, 0, 0}, 90.0f,
                          Fade(RENK_METIN, 0.7f));
     }
-    DrawSphereEx(d->voyager_ekran, u * 1.3f, 8, 8, RENK_ALTIN);
+    sonda_ciz(d);
+    gunes_ciz(u * 3.4f, d->kamera);  /* en son: korona önceki nesnelerin üstüne harmanlanır */
 }
 
 void sahne_hazirla(Durum *d)
@@ -54,7 +65,9 @@ void sahne_ciz_hedefe(Durum *d)
     ClearBackground(RENK_ZEMIN);
     BeginMode3D(d->kamera);
     yildiz_ciz(d);
+    izgara_ciz(d);
     yorunge_ciz(d);
+    dusum_ciz(d);
     iz_ciz(d, d->voyager_ekran);
     cisimleri_ciz(d);
     EndMode3D();

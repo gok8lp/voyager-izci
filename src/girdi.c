@@ -29,7 +29,7 @@ static int sikistirma_isle(Durum *d, int dokunus)
     }
     Vector2 a = GetTouchPosition(0), b = GetTouchPosition(1);
     float s = hypotf(a.x - b.x, a.y - b.y);
-    if (d->sikistirma > 0.0f && s > 1.0f) d->mesafe *= d->sikistirma / s;
+    if (d->sikistirma > 0.0f && s > 1.0f) d->hedef_mesafe *= d->sikistirma / s;
     d->sikistirma = s;
     return 1;
 }
@@ -43,11 +43,16 @@ void girdi_guncelle(Durum *d)
 
     float tekerlek = GetMouseWheelMove();
     if (tekerlek != 0.0f && !CheckCollisionPointRec(d->imlec, d->panel))
-        d->mesafe *= powf(0.9f, tekerlek);
+        d->hedef_mesafe *= powf(0.9f, tekerlek);
 
     if (sikistirma_isle(d, dokunus)) return;
     if (d->basili && d->surukle && !d->kaydirici_aktif) {
-        d->yaw -= (d->imlec.x - d->onceki_imlec.x) * DONME_HASSASIYETI;
-        d->pitch += (d->imlec.y - d->onceki_imlec.y) * DONME_HASSASIYETI;
+        float dy = -(d->imlec.x - d->onceki_imlec.x) * DONME_HASSASIYETI;
+        float dp = (d->imlec.y - d->onceki_imlec.y) * DONME_HASSASIYETI;
+        d->yaw += dy;
+        d->pitch += dp;
+        float dt = fmaxf(GetFrameTime(), 0.004f);
+        d->yaw_hizi = dy / dt;  /* bırakınca kamera bu hızla süzülür */
+        d->pitch_hizi = dp / dt;
     }
 }

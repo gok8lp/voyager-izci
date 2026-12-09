@@ -24,6 +24,8 @@ typedef struct {
     /* görünüm */
     int logaritmik, takip;
     float yaw, pitch, mesafe;
+    float hedef_mesafe;           /* mesafe buna üstel yaklaşır */
+    float yaw_hizi, pitch_hizi;   /* sürükleme ataleti, rad/sn */
     Vector3 hedef;
     Camera3D kamera;
 

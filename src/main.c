@@ -1,5 +1,6 @@
 #include "arayuz_duzen.h"
 #include "arayuz_panel.h"
+#include "cizim_cisim.h"
 #include "cizim_sahne.h"
 #include "durum.h"
 #include "girdi.h"
@@ -24,9 +25,10 @@ static void baslat(Durum *d)
     d->secili_olay = -1;
     d->logaritmik = 1;
     d->yaw = 0.6f;
-    d->pitch = 0.45f;
-    d->mesafe = 60.0f;
+    d->pitch = 0.436f;  /* ~25° yukarıdan */
+    d->mesafe = d->hedef_mesafe = 60.0f;
     yazi_yukle(d);
+    cisim_baslat();
     sahne_hazirla(d);
 }
 
@@ -83,6 +85,7 @@ int main(void)
     emscripten_set_main_loop(kare, 0, 1);
 #else
     while (!WindowShouldClose()) kare();
+    cisim_kapat();
     CloseWindow();
 #endif
     return 0;
