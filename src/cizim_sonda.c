@@ -1,6 +1,7 @@
 #include "cizim_sonda.h"
 #include "raymath.h"
 #include "rlgl.h"
+#include <math.h>
 
 #define RENK_CANAK ((Color){236, 233, 224, 255})
 #define RENK_GOVDE ((Color){196, 152, 62, 255})
@@ -43,6 +44,6 @@ void sonda_ciz(const Durum *d)
     DrawSphereEx(p, d->mesafe * 0.0045f, 8, 8, RENK_ALTIN);  /* uzaktan okunan nokta */
     eksenleri_bul(d, &ileri, &yan);
     rlDisableBackfaceCulling();  /* çanağın iç yüzü de görünsün */
-    model_ciz(p, ileri, yan, d->mesafe * 0.0065f);
+    model_ciz(p, ileri, yan, d->mesafe * 0.0065f * (1.0f + 4.0f * expf(-d->mesafe / 10.0f)));  /* yakınken büyür */
     rlEnableBackfaceCulling();
 }
