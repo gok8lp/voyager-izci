@@ -3,12 +3,62 @@
 
 #define DONME_HASSASIYETI 0.006f
 
+#ifdef PLATFORM_WEB
+#include <emscripten/html5.h>
+
+/* Aynı karede basılıp bırakılan tıklamayı raylib kaçırır; basma olayı burada kilitlenir. */
+static volatile int kilit_var;
+static volatile float kilit_x, kilit_y;
+
+static EM_BOOL fare_basti(int tur, const EmscriptenMouseEvent *e, void *u)
+{
+    (void)tur; (void)u;
+    kilit_x = (float)e->targetX;
+    kilit_y = (float)e->targetY;
+    kilit_var = 1;
+    return EM_FALSE;
+}
+
+static EM_BOOL dokunma_basti(int tur, const EmscriptenTouchEvent *e, void *u)
+{
+    (void)tur; (void)u;
+    if (e->numTouches > 0) {
+        kilit_x = (float)e->touches[0].targetX;
+        kilit_y = (float)e->touches[0].targetY;
+        kilit_var = 1;
+    }
+    return EM_FALSE;
+}
+
+static void kilidi_kur(void)
+{
+    static int kuruldu;
+    if (kuruldu) return;
+    kuruldu = 1;
+    emscripten_set_mousedown_callback("#canvas", 0, 0, fare_basti);
+    emscripten_set_touchstart_callback("#canvas", 0, 0, dokunma_basti);
+}
+
+/* Kilitli basma varsa (raylib görmediyse de) bu karede "basıldı" sayılır. */
+static int kilitli_basma(Vector2 *p)
+{
+    kilidi_kur();
+    if (!kilit_var) return 0;
+    kilit_var = 0;
+    *p = (Vector2){kilit_x, kilit_y};
+    return 1;
+}
+#else
+static int kilitli_basma(Vector2 *p) { (void)p; return 0; }
+#endif
+
 static void imleci_oku(Durum *d, int dokunus)
 {
     Vector2 p = dokunus > 0 ? GetTouchPosition(0) : GetMousePosition();
     int basili = dokunus > 0 || IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-    d->basildi = basili && !d->basili;
-    d->basili = basili;
+    int kilit = kilitli_basma(&p);
+    d->basildi = (basili && !d->basili) || kilit;
+    d->basili = basili || kilit;  /* kilit tek karelik basılı sayılır */
     d->onceki_imlec = d->imlec;
     d->imlec = p;
     if (d->basildi) d->surukle = !CheckCollisionPointRec(p, d->panel);

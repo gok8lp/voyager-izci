@@ -31,7 +31,7 @@ static const char *parca_kaynak =
     "void main() {\n"
     "  vec4 t = texture2D(texture0, uv)*colDiffuse;\n"
     "  float d = max(dot(normalize(nrm), normalize(isikYonu)), 0.0);\n"
-    "  gl_FragColor = vec4(t.rgb*(0.08 + 0.92*d), t.a);\n"
+    "  gl_FragColor = vec4(t.rgb*(0.16 + 0.84*d), t.a);\n"
     "}\n";
 #else
 static const char *kose_kaynak =
@@ -63,7 +63,7 @@ static const char *parca_kaynak =
     "void main() {\n"
     "  vec4 t = texture(texture0, uv)*colDiffuse;\n"
     "  float d = max(dot(normalize(nrm), normalize(isikYonu)), 0.0);\n"
-    "  finalColor = vec4(t.rgb*(0.08 + 0.92*d), t.a);\n"
+    "  finalColor = vec4(t.rgb*(0.16 + 0.84*d), t.a);\n"
     "}\n";
 #endif
 

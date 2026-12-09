@@ -29,8 +29,8 @@ static void konumlari_hesapla(Durum *d)
     d->voyager_ekran = olcek_konum(voyager_konumu(d->jd), d->logaritmik);
 }
 
-/* Gezegen boyu: gerçek yarıçapın log'u; Merkür 0.8 birim, Jüpiter ~2.6 birim. */
-static float gezegen_yaricapi(int g, float u)
+/* Gezegen boyu (cizim_etiket.c de kullanır): gerçek yarıçapın log'u; Merkür 0.8 birim, Jüpiter ~2.6 birim. */
+float gezegen_yaricapi(int g, float u)
 {
     double oran = log10(gezegen_bilgi(g)->yaricap_km / 2440.0) / log10(69911.0 / 2440.0);
     return u * (0.8f + 1.8f * (float)oran);
