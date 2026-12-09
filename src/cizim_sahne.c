@@ -1,4 +1,5 @@
 #include "cizim_sahne.h"
+#include "cizim_etiket.h"
 #include "cizim_iz.h"
 #include "cizim_yildiz.h"
 #include "olcek.h"
@@ -60,26 +61,12 @@ void sahne_ciz_hedefe(Durum *d)
     EndTextureMode();
 }
 
-static void etiket(const Durum *d, Vector3 p, const char *metin, Color renk, int kalin)
-{
-    Vector3 k = d->kamera.position, h = d->kamera.target;
-    float onde = (p.x - k.x) * (h.x - k.x) + (p.y - k.y) * (h.y - k.y) + (p.z - k.z) * (h.z - k.z);
-    if (onde <= 0.0f) return;  /* kameranın arkasında */
-    Vector2 e = GetWorldToScreenEx(p, d->kamera, (int)d->sahne.width, (int)d->sahne.height);
-    yazi_ciz(d, metin, (Vector2){d->sahne.x + e.x + 8.0f, d->sahne.y + e.y - 18.0f * d->ui},
-             14.0f * d->ui, renk, kalin);
-}
-
 void sahne_goster(Durum *d)
 {
     Rectangle kaynak = {0, 0, d->sahne.width, -d->sahne.height};  /* RenderTexture ters */
     DrawTexturePro(d->sahne_hedef.texture, kaynak, d->sahne, (Vector2){0, 0}, 0.0f, WHITE);
 
     BeginScissorMode((int)d->sahne.x, (int)d->sahne.y, (int)d->sahne.width, (int)d->sahne.height);
-    etiket(d, (Vector3){0, 0, 0}, "Güneş", RENK_GRI, 0);
-    for (int g = 0; g < GEZEGEN_SAYISI; g++)
-        etiket(d, d->gezegen_ekran[g], gezegen_bilgi(g)->ad, g == DUNYA ? RENK_METIN : RENK_GRI,
-               g == DUNYA);
-    etiket(d, d->voyager_ekran, "Voyager 1", RENK_ALTIN, 1);
+    etiketler_ciz(d);
     EndScissorMode();
 }

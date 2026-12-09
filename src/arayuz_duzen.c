@@ -9,9 +9,9 @@ void duzen_hesapla(Durum *d)
 {
     float w = (float)GetScreenWidth(), h = (float)GetScreenHeight();
     d->dar = w < DAR_ESIK;
-    d->ui = d->dar ? 1.15f : 1.0f;
+    d->ui = 1.0f;
     if (d->dar) {
-        float ph = floorf(fminf(h * 0.68f, 540.0f));
+        float ph = floorf(fminf(h * 0.5f, 430.0f));  /* sahne en az yarım ekran */
         d->panel = (Rectangle){0, h - ph, w, ph};
         d->sahne = (Rectangle){0, 0, w, h - ph};
     } else {
@@ -22,7 +22,7 @@ void duzen_hesapla(Durum *d)
 
 float duzen_dugme_yuksekligi(const Durum *d)
 {
-    return d->dar ? 46.0f : 32.0f;
+    return d->dar ? 44.0f : 32.0f;
 }
 
 int dugme(Durum *d, Rectangle alan, const char *etiket, int secili)

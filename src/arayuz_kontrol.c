@@ -2,13 +2,36 @@
 #include "arayuz_duzen.h"
 #include "kamera.h"
 #include "olaylar.h"
+#include "yazi.h"
 #include "zaman.h"
+#include <stdio.h>
 
-#define BOSLUK 5.0f
+#define BOSLUK 4.0f
+
+#define KAYDIRICI_YUKSEKLIK 44.0f
+#define YIL_ILK 1980
+#define YIL_SON 2030
+
+static float zaman_x(const Durum *d, double jd, float bas, float son)
+{
+    return bas + (float)((jd - d->jd_bas) / (d->jd_son - d->jd_bas)) * (son - bas);
+}
+
+static void yil_etiketleri(const Durum *d, Rectangle r, float bas, float son)
+{
+    char metin[8];
+    for (int y = YIL_ILK; y <= YIL_SON; y += 10) {
+        snprintf(metin, sizeof metin, "%d", y);
+        float gen = yazi_genislik(d, metin, 12.0f, 0);
+        float x = zaman_x(d, jd_tarihten(y, 1, 1, 0.0), bas, son);
+        DrawLineEx((Vector2){x, r.y + 20}, (Vector2){x, r.y + 24}, 1.0f, RENK_CIZGI);
+        yazi_ciz(d, metin, (Vector2){x - gen / 2, r.y + 26}, 12.0f, RENK_GRI, 0);
+    }
+}
 
 static void kaydirici(Durum *d, Rectangle r)
 {
-    float bas = r.x + 10.0f, son = r.x + r.width - 10.0f, yc = r.y + r.height / 2;
+    float bas = r.x + 10.0f, son = r.x + r.width - 10.0f, yc = r.y + 12.0f;
     if (d->basildi && CheckCollisionPointRec(d->imlec, r)) d->kaydirici_aktif = 1;
     if (d->kaydirici_aktif) {
         float u = (d->imlec.x - bas) / (son - bas);
@@ -16,15 +39,17 @@ static void kaydirici(Durum *d, Rectangle r)
         d->jd = d->jd_bas + u * (d->jd_son - d->jd_bas);
         d->secili_olay = -1;
     }
-    float t = (float)((d->jd - d->jd_bas) / (d->jd_son - d->jd_bas));
-    float tx = bas + t * (son - bas);
+    float tx = zaman_x(d, d->jd, bas, son);
     DrawLineEx((Vector2){bas, yc}, (Vector2){son, yc}, 2.0f, RENK_CIZGI);
     DrawLineEx((Vector2){bas, yc}, (Vector2){tx, yc}, 2.0f, RENK_ALTIN);
+    yil_etiketleri(d, r, bas, son);
     for (int i = 0; i < olay_sayisi(); i++) {
-        float ox = bas + (float)((olay(i)->jd - d->jd_bas) / (d->jd_son - d->jd_bas)) * (son - bas);
-        DrawLineEx((Vector2){ox, yc - 7}, (Vector2){ox, yc + 7}, 1.0f, RENK_GRI);
+        float ox = zaman_x(d, olay(i)->jd, bas, son);
+        int sec = d->secili_olay == i;
+        DrawLineEx((Vector2){ox, yc - (sec ? 9 : 6)}, (Vector2){ox, yc + (sec ? 9 : 6)}, 2.0f,
+                   sec ? RENK_ALTIN : (Color){190, 194, 202, 255});
     }
-    DrawCircleV((Vector2){tx, yc}, 9.0f * d->ui, RENK_ALTIN);
+    DrawCircleV((Vector2){tx, yc}, 8.0f, RENK_ALTIN);
 }
 
 static float hiz_satiri(Durum *d, float x, float y, float gen, float bh)
@@ -80,8 +105,8 @@ static float ayar_satiri(Durum *d, float x, float y, float gen, float bh)
 float kontrol_ciz(Durum *d, float x, float y, float gen)
 {
     float bh = duzen_dugme_yuksekligi(d);
-    kaydirici(d, (Rectangle){x, y, gen, bh});
-    y += bh + BOSLUK;
+    kaydirici(d, (Rectangle){x, y, gen, KAYDIRICI_YUKSEKLIK});
+    y += KAYDIRICI_YUKSEKLIK + BOSLUK;
     y = hiz_satiri(d, x, y, gen, bh);
     y = olay_satirlari(d, x, y, gen, bh);
     return ayar_satiri(d, x, y, gen, bh);
