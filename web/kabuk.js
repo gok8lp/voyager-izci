@@ -1,7 +1,11 @@
-// --pre-js ile gömülür; satır içi script yok (CSP script-src 'self').
+// --pre-js ile gömülür; satır içi script yok (CSP script-src 'self'). baslat.js önce yüklenir.
+window.__voyagerJs = 1;
 Module.canvas = document.getElementById("canvas");
 var kutu = document.getElementById("yukleniyor");
-var sonDurum = "", hataVar = false, bitti = false;
+var yazi = document.getElementById("yazi");
+var sonDurum = "", hataVar = false, bitti = false, zamanAsimi, uyarilar = [];
+var tani = window.voyagerTani;
+tani("a2", "aşama 2: index.js çalıştı");
 
 // Hata mesajını kutuda göster (seçilebilir); yükleme bitmişse dokunma.
 function hataGoster(baslik, ayrinti) {
@@ -9,50 +13,52 @@ function hataGoster(baslik, ayrinti) {
   hataVar = true;
   kutu.style.display = "flex";
   kutu.style.pointerEvents = "auto";
-  kutu.style.userSelect = "text";
-  kutu.style.flexDirection = "column";
-  kutu.style.padding = "16px";
-  kutu.style.boxSizing = "border-box";
-  kutu.style.textAlign = "center";
-  kutu.style.overflowWrap = "anywhere";
-  kutu.textContent = baslik + (ayrinti ? "\n" + String(ayrinti).slice(0, 200) : "");
-  kutu.style.whiteSpace = "pre-wrap";
+  yazi.style.whiteSpace = "pre-wrap";
+  yazi.textContent = baslik + (ayrinti ? "\n" + String(ayrinti).slice(0, 200) : "");
 }
+
+Module.preRun = [function () { tani("a3", "aşama 3: çalışma öncesi (preRun)"); }];
+Module.monitorRunDependencies = function (n) {
+  tani("a3", "aşama 3: veri/wasm indiriliyor (kalan bağımlılık " + n + ")");
+};
+Module.onRuntimeInitialized = function () { tani("a4", "aşama 4: wasm hazır"); };
 
 // Emscripten yükleme bitince setStatus('') çağırır.
 Module.setStatus = function (metin) {
   if (metin) sonDurum = metin; else { bitti = !hataVar; clearTimeout(zamanAsimi); }
+  if (bitti) { kutu.style.display = "none"; return; }
   if (hataVar) return;
-  kutu.style.display = metin ? "flex" : "none";
   var m = /Downloading data\.\.\. \((\d+)\/(\d+)\)/.exec(metin || "");
-  if (m && +m[2] > 0) kutu.textContent = "Yükleniyor %" + Math.floor(100 * m[1] / m[2]);
+  if (m && +m[2] > 0) yazi.textContent = "Yükleniyor %" + Math.floor(100 * m[1] / m[2]);
 };
 
 Module.onAbort = function (neden) { hataGoster("Uygulama durdu (abort).", neden); };
+// raylib stdout'a yazar (GLFW/WebGL bağlam hataları dahil): WARNING/ERROR satırları tanıya.
+Module.print = function () {
+  var s = Array.prototype.join.call(arguments, " ");
+  console.log(s);
+  if (/WARNING|ERROR/.test(s)) {
+    uyarilar = uyarilar.concat(s.slice(0, 100)).slice(-4);
+    tani("c1", uyarilar.join("\n"));
+  }
+};
 var eskiErr = Module.printErr || console.error.bind(console);
 Module.printErr = function () {
   var s = Array.prototype.join.call(arguments, " ");
   if (/abort|error|failed|RuntimeError/i.test(s)) hataGoster("Yükleme hatası.", s);
   eskiErr(s);
 };
-window.addEventListener("error", function (e) { hataGoster("Beklenmeyen hata.", e.message); });
+window.addEventListener("error", function (e) { if (e.message) hataGoster("Beklenmeyen hata.", e.message); });
 window.addEventListener("unhandledrejection", function (e) {
   hataGoster("Beklenmeyen hata.", e.reason && (e.reason.message || e.reason));
 });
 
-if (typeof WebAssembly === "undefined") {
-  hataGoster("Bu tarayıcı WebAssembly desteklemiyor");
-} else {
-  // Ayrı canvas: asıl canvas'a farklı bağlam öznitelikleriyle erken getContext yapmayalım.
-  var c = document.createElement("canvas");
-  if (!c.getContext("webgl") && !c.getContext("experimental-webgl")) hataGoster("WebGL kapalı ya da desteklenmiyor");
-}
+if (typeof WebAssembly === "undefined") hataGoster("Bu tarayıcı WebAssembly desteklemiyor");
+else if (!/WebGL: var/.test(document.getElementById("tani").textContent)) hataGoster("WebGL kapalı ya da desteklenmiyor");
 
-var zamanAsimi = setTimeout(function () {
+zamanAsimi = setTimeout(function () {
   if (bitti || hataVar) return;
   kutu.style.pointerEvents = "auto";
-  kutu.style.userSelect = "text";
-  kutu.textContent = "Yükleme uzun sürdü. Sayfayı yenileyin; sürerse tarayıcı ve cihaz adını bildirin.\n" + sonDurum;
-  kutu.style.whiteSpace = "pre-wrap";
-  kutu.style.textAlign = "center";
+  yazi.style.whiteSpace = "pre-wrap";
+  yazi.textContent = "Yükleme uzun sürdü. Sayfayı yenileyin; sürerse aşağıdaki satırları bildirin.\n" + sonDurum;
 }, 25000);

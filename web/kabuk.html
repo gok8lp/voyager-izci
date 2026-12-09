@@ -9,13 +9,16 @@
   #kap { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; background: #000; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: 0; }
   #yukleniyor { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex;
-    align-items: center; justify-content: center; color: #8a8f98; font: 16px monospace;
-    pointer-events: none; }
+    flex-direction: column; align-items: center; justify-content: center; color: #8a8f98;
+    font: 16px monospace; pointer-events: none; padding: 16px; box-sizing: border-box; text-align: center; }
+  #tani { margin: 12px 0 0; font: 12px monospace; color: #6b707a; white-space: pre-wrap;
+    overflow-wrap: anywhere; user-select: text; max-width: 100%; }
 </style>
 </head>
 <body>
 <div id="kap"><canvas id="canvas"></canvas></div>
-<div id="yukleniyor">Yükleniyor</div>
+<div id="yukleniyor"><div id="yazi">Yükleniyor</div><pre id="tani"></pre></div>
+<script src="baslat.js"></script>
 {{{ SCRIPT }}}
 </body>
 </html>

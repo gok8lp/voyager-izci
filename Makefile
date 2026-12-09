@@ -8,12 +8,13 @@ UYARI := -std=c99 -Wall -Wextra
 
 web: build/index.html
 
-build/index.html: $(KAYNAK) $(BASLIK) web/kabuk.html web/kabuk.js
+build/index.html: $(KAYNAK) $(BASLIK) web/kabuk.html web/kabuk.js web/baslat.js
 	mkdir -p build
 	emcc $(UYARI) -O2 $(KAYNAK) -I$(RAYLIB)/include $(RAYLIB)/lib/libraylib.a \
 		-sUSE_GLFW=3 -sALLOW_MEMORY_GROWTH=1 -DPLATFORM_WEB \
 		--preload-file assets --shell-file web/kabuk.html --pre-js web/kabuk.js \
 		-o build/index.html
+	cp web/baslat.js build/baslat.js
 
 native:
 	mkdir -p build
