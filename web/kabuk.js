@@ -17,7 +17,8 @@ function hataGoster(baslik, ayrinti) {
   yazi.textContent = baslik + (ayrinti ? "\n" + String(ayrinti).slice(0, 200) : "");
 }
 
-Module.preRun = [function () { tani("a3", "aşama 3: çalışma öncesi (preRun)"); }];
+// push: paketleyicinin preRun adımını (veri yükleme) ezme.
+(Module.preRun = Module.preRun || []).push(function () { tani("a3", "aşama 3: çalışma öncesi (preRun)"); });
 Module.monitorRunDependencies = function (n) {
   tani("a3", "aşama 3: veri/wasm indiriliyor (kalan bağımlılık " + n + ")");
 };
