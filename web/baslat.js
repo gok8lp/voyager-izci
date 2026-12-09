@@ -1,4 +1,5 @@
 // index.js'ten ÖNCE yüklenir (async değil); satır içi script yok (CSP). Tanı satırlarını #tani'ya yazar.
+(function () {
 var tani = {};
 window.voyagerTani = function (anahtar, metin) {
   tani[anahtar] = metin;
@@ -18,3 +19,4 @@ window.addEventListener("error", function (e) {
 setTimeout(function () {
   if (!window.__voyagerJs) t("a2", "index.js yüklenemedi ya da çalışmadı");
 }, 12000);
+})();
