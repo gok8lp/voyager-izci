@@ -26,9 +26,10 @@ Module.onRuntimeInitialized = function () { tani("a4", "aşama 4: wasm hazır");
 
 // Emscripten yükleme bitince setStatus('') çağırır.
 Module.setStatus = function (metin) {
-  if (metin) sonDurum = metin; else { bitti = !hataVar; clearTimeout(zamanAsimi); }
+  if (metin) sonDurum = metin; else { bitti = !hataVar; clearTimeout(zamanAsimi); if (bitti && window.voyagerSayacDur) window.voyagerSayacDur(); }
   if (bitti) { kutu.style.display = "none"; return; }
   if (hataVar) return;
+  if (metin) tani("d1", metin);
   var m = /Downloading data\.\.\. \((\d+)\/(\d+)\)/.exec(metin || "");
   if (m && +m[2] > 0) yazi.textContent = "Yükleniyor %" + Math.floor(100 * m[1] / m[2]);
 };
@@ -61,5 +62,5 @@ zamanAsimi = setTimeout(function () {
   if (bitti || hataVar) return;
   kutu.style.pointerEvents = "auto";
   yazi.style.whiteSpace = "pre-wrap";
-  yazi.textContent = "Yükleme uzun sürdü. Sayfayı yenileyin; sürerse aşağıdaki satırları bildirin.\n" + sonDurum;
-}, 25000);
+  yazi.textContent = "Yükleme uzun sürdü. Sayfayı yenileyin; sürerse aşağıdaki satırları bildirin.\n" + "Aşama: " + window.voyagerAsama + "\n" + sonDurum;
+}, 45000);
