@@ -1,0 +1,8 @@
+Lane C: flugelserver'da C→WebAssembly derleme ortamı. Bu görev için `ssh flugelserver` kullanımı onaylı (yalnız ~/ai-sandbox altına yaz, host'a paket kurma, sudo YOK).
+Önce oku ve uygula: ~/.gemini/config/skills/docker-patterns/SKILL.md ; sunucuda önce `cat ~/ai-sandbox/README.md` oku ve mevcut betiklerin (ör. ~/ai-sandbox/qt-calistir.sh) biçimini taklit et.
+Hedef:
+1. ~/ai-sandbox/araclar/emsdk/Dockerfile: FROM emscripten/emsdk:4.0.x (çalışan güncel sabit bir sürüm seç, latest kullanma). İçinde raylib 5.5'i (GitHub raysan5/raylib etiket 5.5) PLATFORM_WEB için derle: `cd raylib/src && make PLATFORM=PLATFORM_WEB -B` → libraylib.web.a; /opt/raylib/include (raylib.h, raymath.h, rlgl.h) ve /opt/raylib/lib/libraylib.a olarak kur. Ayrıca native test için gcc ve make bulunsun. İmaj adı: ai-sandbox-emsdk:1
+2. ~/ai-sandbox/web-c-calistir.sh <proje> <komut...>: ~/ai-sandbox/projeler/<proje> klasörünü konteynerde /work olarak bağlayıp komutu çalıştırır (--rm, kullanıcı uid/gid ile, emscripten önbelleği ~/ai-sandbox/cache/emscripten altında kalıcı). Ortam değişkeni RAYLIB=/opt/raylib verilsin.
+3. Duman testi: ~/ai-sandbox/projeler/emsdk-deneme/merhaba.c (raylib penceresi "Merhaba" çizer) → `web-c-calistir.sh emsdk-deneme emcc merhaba.c -I$RAYLIB/include $RAYLIB/lib/libraylib.a -sUSE_GLFW=3 -sASYNCIFY -o index.html` başarıyla .html/.js/.wasm üretmeli.
+4. ~/ai-sandbox/README.md sonuna kısa "C/raylib → WebAssembly" bölümü ekle (önce README'yi README.md.onceki-<tarih> olarak yedekle).
+Teslim (stdout'a, en çok 30 satır): oluşturulan tam yollar, docker build son satırları, duman testi komutu ve gerçek çıktısı (ls -la çıktı dosyaları), emsdk sürümü, sorunlar.

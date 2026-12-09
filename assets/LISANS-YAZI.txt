@@ -1,0 +1,1 @@
+assets/DejaVuSansMono*.ttf: DejaVu Fonts lisansı (Bitstream Vera türevi, serbest dağıtım). https://dejavu-fonts.github.io/License.html
